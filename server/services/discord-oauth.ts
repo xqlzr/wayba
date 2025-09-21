@@ -17,14 +17,56 @@ declare module 'express-session' {
 const DISCORD_CLIENT_ID = process.env.DISCORD_CLIENT_ID || '';
 const DISCORD_CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET || '';
 const DISCORD_REDIRECT_URI = process.env.DISCORD_REDIRECT_URI || 'http://localhost:5000/api/auth/discord/callback';
+const AUTH_MODE = process.env.AUTH_MODE || 'oauth';
+
+// Mock user data for testing
+const MOCK_USER = {
+  id: '123456789012345678',
+  username: 'TestUser',
+  discriminator: '1234',
+  avatar: 'a1b2c3d4e5f6',
+  accessToken: 'mock_access_token'
+};
 
 class DiscordOAuth {
   authorize = (req: Request, res: Response) => {
+    // Check for mock mode or missing credentials
+    const shouldUseMock = AUTH_MODE === 'mock' || (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET);
+    
+    if (shouldUseMock) {
+      // Production guard
+      if (process.env.NODE_ENV === 'production' && AUTH_MODE === 'mock') {
+        return res.status(403).json({ error: 'Mock authentication disabled in production' });
+      }
+      
+      // Log warning when using mock mode
+      console.warn('[XLZR Bot] Using mock authentication mode - Discord OAuth bypassed');
+      
+      // Set mock user in session and redirect to dashboard
+      req.session.user = MOCK_USER;
+      return res.redirect('/dashboard');
+    }
+    
+    // Standard Discord OAuth flow
     const discordAuthURL = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${encodeURIComponent(DISCORD_REDIRECT_URI)}&response_type=code&scope=identify%20guilds`;
     res.redirect(discordAuthURL);
   };
 
   callback = async (req: Request, res: Response) => {
+    // Check for mock mode
+    const shouldUseMock = AUTH_MODE === 'mock' || (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET);
+    
+    if (shouldUseMock) {
+      // Production guard
+      if (process.env.NODE_ENV === 'production' && AUTH_MODE === 'mock') {
+        return res.status(403).json({ error: 'Mock authentication disabled in production' });
+      }
+      
+      // Set mock user in session and redirect to dashboard
+      req.session.user = MOCK_USER;
+      return res.redirect('/dashboard');
+    }
+    
     const { code } = req.query;
 
     if (!code) {
