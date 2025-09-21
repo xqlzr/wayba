@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(220, 13%, 18%);
+  --foreground: hsl(220, 14%, 93%);
+  --card: hsl(220, 13%, 21%);
+  --card-foreground: hsl(220, 14%, 93%);
+  --popover: hsl(220, 13%, 21%);
+  --popover-foreground: hsl(220, 14%, 93%);
+  --primary: hsl(235, 86%, 65%);
+  --primary-foreground: hsl(0, 0%, 98%);
+  --secondary: hsl(220, 13%, 28%);
+  --secondary-foreground: hsl(220, 14%, 93%);
+  --muted: hsl(220, 13%, 28%);
+  --muted-foreground: hsl(220, 9%, 46%);
+  --accent: hsl(220, 13%, 28%);
+  --accent-foreground: hsl(220, 14%, 93%);
+  --destructive: hsl(0, 63%, 31%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --border: hsl(220, 13%, 28%);
+  --input: hsl(220, 13%, 28%);
+  --ring: hsl(235, 86%, 65%);
+  --radius: 0.75rem;
+  --discord-blurple: hsl(235, 86%, 65%);
+  --discord-green: hsl(139, 47%, 43%);
+  --discord-yellow: hsl(38, 95%, 54%);
+  --discord-red: hsl(359, 82%, 59%);
+  --font-sans: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  
+  --shadow-2xs: 0px 2px 0px 0px hsl(235, 86%, 65% / 0.00);
+  --shadow-xs: 0px 2px 0px 0px hsl(235, 86%, 65% / 0.00);
+  --shadow-sm: 0px 2px 0px 0px hsl(235, 86%, 65% / 0.00), 0px 1px 2px -1px hsl(235, 86%, 65% / 0.00);
+  --shadow: 0px 2px 0px 0px hsl(235, 86%, 65% / 0.00), 0px 1px 2px -1px hsl(235, 86%, 65% / 0.00);
+  --shadow-md: 0px 2px 0px 0px hsl(235, 86%, 65% / 0.00), 0px 2px 4px -1px hsl(235, 86%, 65% / 0.00);
+  --shadow-lg: 0px 2px 0px 0px hsl(235, 86%, 65% / 0.00), 0px 4px 6px -1px hsl(235, 86%, 65% / 0.00);
+  --shadow-xl: 0px 2px 0px 0px hsl(235, 86%, 65% / 0.00), 0px 8px 10px -1px hsl(235, 86%, 65% / 0.00);
+  --shadow-2xl: 0px 2px 0px 0px hsl(235, 86%, 65% / 0.00);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .sidebar-transition {
+    transition: transform 0.3s ease-in-out;
+  }
+  
+  .card-hover {
+    transition: all 0.2s ease-in-out;
+  }
+  
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+  
+  .status-indicator {
+    position: relative;
+  }
+  
+  .status-indicator::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  
+  .status-online::before {
+    background-color: var(--discord-green);
+  }
+  
+  .status-offline::before {
+    background-color: var(--muted-foreground);
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  
+  .gradient-border {
+    background: linear-gradient(135deg, var(--primary), var(--discord-blurple));
+    padding: 2px;
+    border-radius: var(--radius);
+  }
+  
+  .gradient-border > div {
+    background: var(--card);
+    border-radius: calc(var(--radius) - 2px);
+  }
+
+  .nav-item-active {
+    @apply text-foreground border-l-4 border-primary;
+    background-color: hsl(var(--primary) / 0.2);
+  }
+
+  .nav-item-inactive {
+    @apply text-muted-foreground hover:text-foreground transition-colors;
+    background-color: transparent;
+  }
+
+  .nav-item-inactive:hover {
+    background-color: hsl(var(--secondary) / 0.5);
+  }
+}
